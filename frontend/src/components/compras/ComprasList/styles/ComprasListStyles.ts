@@ -65,6 +65,25 @@ export const StyledSearchInput = styled.input`
   }
 `;
 
+export const StyledDateInput = styled.input`
+  padding: 10px 16px;
+  background: rgba(37, 37, 66, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 150ms ease;
+  color-scheme: dark;
+  min-width: 150px;
+
+  &:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+  }
+`;
+
 export const StyledSelect = styled.select`
   padding: 10px 16px;
   background: rgba(37, 37, 66, 0.6);

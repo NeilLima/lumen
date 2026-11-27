@@ -44,6 +44,8 @@ export interface CreateCompraPayload {
 export interface CompraFilters {
   pesquisa: string;
   statusPagamento: string;
+  dataInicio: string;
+  dataFim: string;
 }
 
 export interface CompraResumo {

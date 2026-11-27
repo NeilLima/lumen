@@ -66,6 +66,7 @@ export default function ComprasMainComp() {
             getStatusLabel={helpers.getStatusLabel}
             onAtualizarFiltro={actions.atualizarFiltro}
             onLimparFiltros={actions.limparFiltros}
+            onFiltrarHoje={actions.filtrarHoje}
             onAbrirDetalhe={actions.abrirDetalhe}
             onAbrirModalEditar={actions.abrirModalEditar}
             onConfirmarExclusao={actions.confirmarExclusao}

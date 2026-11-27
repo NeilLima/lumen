@@ -9,7 +9,7 @@ import type { Compra, CompraFilters, CreateCompraPayload, ContaOpcao } from '../
 // ============================================
 // 1 VARI�VEIS
 // ============================================
-const FILTROS_INICIAIS: CompraFilters = { pesquisa: '', statusPagamento: '' };
+const FILTROS_INICIAIS: CompraFilters = { pesquisa: '', statusPagamento: '', dataInicio: '', dataFim: '' };
 
 const FORM_INICIAL: CreateCompraPayload = { local: '', statusPagamento: 'pendente', accountId: '', itens: [] };
 
@@ -89,6 +89,13 @@ export function useComprasUtils() {
       if (filtros.statusPagamento && compra.statusPagamento !== filtros.statusPagamento) {
         return false;
       }
+      const dataCompra = (compra.dataCompra || '').slice(0, 10);
+      if (filtros.dataInicio && dataCompra < filtros.dataInicio) {
+        return false;
+      }
+      if (filtros.dataFim && dataCompra > filtros.dataFim) {
+        return false;
+      }
       return true;
     });
   }, [service.data, filtros]);
@@ -135,6 +142,12 @@ export function useComprasUtils() {
 
   const limparFiltros = useCallback(() => {
     setFiltros(FILTROS_INICIAIS);
+  }, []);
+
+  const filtrarHoje = useCallback(() => {
+    const agora = new Date();
+    const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+    setFiltros(prev => ({ ...prev, dataInicio: hoje, dataFim: hoje }));
   }, []);
 
   const atualizarForm = useCallback((campo: keyof CreateCompraPayload, valor: any) => {
@@ -286,6 +299,7 @@ export function useComprasUtils() {
       fecharModal,
       atualizarFiltro,
       limparFiltros,
+      filtrarHoje,
       salvarCompra,
       excluirCompra,
       atualizarForm,

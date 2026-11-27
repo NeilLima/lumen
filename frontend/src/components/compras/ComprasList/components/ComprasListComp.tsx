@@ -8,6 +8,7 @@ import {
   StyledFilterBar,
   StyledSearchInput,
   StyledSelect,
+  StyledDateInput,
   StyledDespesasList,
   StyledDespesaItem,
   StyledDespesaIcon,
@@ -38,11 +39,12 @@ export default function ComprasListComp({
   getStatusLabel,
   onAtualizarFiltro,
   onLimparFiltros,
+  onFiltrarHoje,
   onAbrirDetalhe,
   onAbrirModalEditar,
   onConfirmarExclusao,
 }: ComprasListProps) {
-  const temFiltros = filtros.pesquisa || filtros.statusPagamento;
+  const temFiltros = filtros.pesquisa || filtros.statusPagamento || filtros.dataInicio || filtros.dataFim;
 
   return (
     <StyledCard>
@@ -70,6 +72,23 @@ export default function ComprasListComp({
           <option value="pago">Pago</option>
           <option value="pendente">Pendente</option>
         </StyledSelect>
+        <StyledDateInput
+          type="date"
+          value={filtros.dataInicio}
+          onChange={e => onAtualizarFiltro('dataInicio', e.target.value)}
+          title="Data inicial"
+          data-testid="filtro-data-inicio"
+        />
+        <StyledDateInput
+          type="date"
+          value={filtros.dataFim}
+          onChange={e => onAtualizarFiltro('dataFim', e.target.value)}
+          title="Data final"
+          data-testid="filtro-data-fim"
+        />
+        <StyledButton $variant="ghost" onClick={onFiltrarHoje} data-testid="filtro-hoje">
+          {'\u{1F4C5}'} Hoje
+        </StyledButton>
       </StyledFilterBar>
 
       {comprasFiltradas.length === 0 ? (

@@ -10,6 +10,7 @@ export interface ComprasListProps {
   getStatusLabel: (status: string) => string;
   onAtualizarFiltro: (campo: keyof CompraFilters, valor: string) => void;
   onLimparFiltros: () => void;
+  onFiltrarHoje: () => void;
   onAbrirDetalhe: (compra: Compra) => void;
   onAbrirModalEditar: (compra: Compra) => void;
   onConfirmarExclusao: (compra: Compra) => void;
