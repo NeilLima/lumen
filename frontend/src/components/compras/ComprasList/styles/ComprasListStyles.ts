@@ -111,33 +111,41 @@ export const StyledSelect = styled.select`
 // TABELA/LISTA DE DESPESAS
 // ============================================
 export const StyledDespesasList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 `;
 
 export const StyledDespesaItem = styled.div`
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  background: rgba(37, 37, 66, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: rgba(37, 37, 66, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
   transition: all 200ms ease;
 
   &:hover {
-    background: rgba(37, 37, 66, 0.6);
-    border-color: rgba(139, 92, 246, 0.2);
-    transform: translateY(-1px);
+    background: rgba(37, 37, 66, 0.7);
+    border-color: rgba(139, 92, 246, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
   }
+`;
 
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 14px;
-  }
+export const StyledDespesaItemTop = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+`;
+
+export const StyledDespesaItemBottom = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 `;
 
 export const StyledDespesaIcon = styled.div<{ $color: string }>`

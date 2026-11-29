@@ -19,6 +19,8 @@ import {
   StyledDespesaAccount,
   StyledDespesaDate,
   StyledDespesaValue,
+  StyledDespesaItemTop,
+  StyledDespesaItemBottom,
   StyledDespesaActions,
   StyledButton,
   StyledIconButton,
@@ -105,31 +107,37 @@ export default function ComprasListComp({
         <StyledDespesasList>
           {comprasFiltradas.map((compra: any) => (
             <StyledDespesaItem key={compra.id}>
-              <StyledDespesaIcon $color="#8b5cf6">
-                {'\u{1F6D2}'}
-              </StyledDespesaIcon>
-              <StyledDespesaInfo>
-                <StyledDespesaName>{compra.local || 'Sem local'}</StyledDespesaName>
-                <StyledDespesaMeta>
-                  <StyledDespesaCategory>{(compra.itens || []).map((i: any) => i.nome).join(', ') || 'Sem itens'}</StyledDespesaCategory>
-                  <StyledDespesaAccount>{'\u2022'} {formatarData(compra.dataCompra)}</StyledDespesaAccount>
-                </StyledDespesaMeta>
-              </StyledDespesaInfo>
-              <StyledStatusBadge $color={getStatusCor(compra.statusPagamento)}>
-                {getStatusLabel(compra.statusPagamento)}
-              </StyledStatusBadge>
-              <StyledDespesaValue>R$ {formatarValor(compra.totalAmount)}</StyledDespesaValue>
-              <StyledDespesaActions>
-                <StyledIconButton title="Ver detalhes" onClick={() => onAbrirDetalhe(compra)}>
-                  {'\u{1F441}\u{FE0F}'}
-                </StyledIconButton>
-                <StyledIconButton title="Editar" onClick={() => onAbrirModalEditar(compra)}>
-                  {'\u270F\u{FE0F}'}
-                </StyledIconButton>
-                <StyledIconButton title="Excluir" $color="#ef4444" onClick={() => onConfirmarExclusao(compra)}>
-                  {'\u{1F5D1}\u{FE0F}'}
-                </StyledIconButton>
-              </StyledDespesaActions>
+              <StyledDespesaItemTop>
+                <StyledDespesaIcon $color="#8b5cf6">
+                  {'\u{1F6D2}'}
+                </StyledDespesaIcon>
+                <StyledDespesaInfo>
+                  <StyledDespesaName>{compra.local || 'Sem local'}</StyledDespesaName>
+                  <StyledDespesaMeta>
+                    <StyledDespesaCategory>{(compra.itens || []).map((i: any) => i.nome).join(', ') || 'Sem itens'}</StyledDespesaCategory>
+                  </StyledDespesaMeta>
+                  <StyledDespesaMeta>
+                    <StyledDespesaAccount>{'\u2022'} {formatarData(compra.dataCompra)}</StyledDespesaAccount>
+                    <StyledStatusBadge $color={getStatusCor(compra.statusPagamento)}>
+                      {getStatusLabel(compra.statusPagamento)}
+                    </StyledStatusBadge>
+                  </StyledDespesaMeta>
+                </StyledDespesaInfo>
+                <StyledDespesaValue>R$ {formatarValor(compra.totalAmount)}</StyledDespesaValue>
+              </StyledDespesaItemTop>
+              <StyledDespesaItemBottom>
+                <StyledDespesaActions>
+                  <StyledIconButton title="Ver detalhes" onClick={() => onAbrirDetalhe(compra)}>
+                    {'\u{1F441}\u{FE0F}'}
+                  </StyledIconButton>
+                  <StyledIconButton title="Editar" onClick={() => onAbrirModalEditar(compra)}>
+                    {'\u270F\u{FE0F}'}
+                  </StyledIconButton>
+                  <StyledIconButton title="Excluir" $color="#ef4444" onClick={() => onConfirmarExclusao(compra)}>
+                    {'\u{1F5D1}\u{FE0F}'}
+                  </StyledIconButton>
+                </StyledDespesaActions>
+              </StyledDespesaItemBottom>
             </StyledDespesaItem>
           ))}
         </StyledDespesasList>

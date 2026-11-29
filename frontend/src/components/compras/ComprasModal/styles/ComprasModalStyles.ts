@@ -164,6 +164,66 @@ export const StyledFormSelect = styled.select`
   }
 `;
 
+// ============================================
+// BUSCA DE PRODUTO
+// ============================================
+export const StyledProductSearchBox = styled.div`
+  position: relative;
+  width: 100%;
+`;
+
+export const StyledProductResults = styled.div`
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: #1a1a2e;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  z-index: 10;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+`;
+
+export const StyledProductOption = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: rgba(139, 92, 246, 0.12);
+  }
+`;
+
+export const StyledProductOptionPrice = styled.span`
+  color: #a0a0b0;
+  font-size: 12px;
+  white-space: nowrap;
+`;
+
+export const StyledProductEmpty = styled.div`
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #6b6b7b;
+  text-align: center;
+`;
+
 export const StyledModalActions = styled.div`
   display: flex;
   gap: 12px;

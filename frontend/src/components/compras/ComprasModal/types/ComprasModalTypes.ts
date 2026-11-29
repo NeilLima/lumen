@@ -25,5 +25,8 @@ export interface ComprasModalProps {
   produtos: any[];
   locais: any[];
   contas: ContaOpcao[];
+  produtoBusca: string;
+  produtosFiltrados: any[];
+  onSetProdutoBusca: (v: string) => void;
   total: number;
 }

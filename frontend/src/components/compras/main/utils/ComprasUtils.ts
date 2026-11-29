@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { list } from '@/services/crudService';
-import { comprasService } from '../services/ComprasServices';
+import { comprasService, calcularResumo } from '../services/ComprasServices';
 import { useTheme } from '@/context/theme/ThemeContext';
 import type { Compra, CompraFilters, CreateCompraPayload, ContaOpcao } from '../types/ComprasTypes';
 
@@ -39,6 +39,7 @@ export function useComprasUtils() {
   const [itemPreco, setItemPreco] = useState(0);
   const [showProductSelector, setShowProductSelector] = useState(false);
   const [showLocalSelector, setShowLocalSelector] = useState(false);
+  const [produtoBusca, setProdutoBusca] = useState('');
 
   // ============================================
   // 3 OBJETOS
@@ -100,6 +101,20 @@ export function useComprasUtils() {
     });
   }, [service.data, filtros]);
 
+  /** 💰 Resumo recalculado sobre os itens FILTRADOS — com filtro de data
+   *  ativo (ex.: "Hoje"), os cards de total mostram só o período;
+   *  sem filtro, comprasFiltradas = todas → mesmo total geral. */
+  const resumoFiltrado = useMemo(() => calcularResumo(comprasFiltradas), [comprasFiltradas]);
+
+  /** 🔎 Produtos do catálogo filtrados pelo texto da busca do modal */
+  const produtosFiltrados = useMemo(() => {
+    const termo = produtoBusca.trim().toLowerCase();
+    if (!termo) return produtos.slice(0, 8);
+    return produtos
+      .filter((p: any) => (p.nome || '').toLowerCase().includes(termo))
+      .slice(0, 8);
+  }, [produtos, produtoBusca]);
+
   // ============================================
   // 4 FUN��ES
   // ============================================
@@ -109,6 +124,7 @@ export function useComprasUtils() {
     setModalAberto(true);
     setShowProductSelector(false);
     setShowLocalSelector(false);
+    setProdutoBusca('');
     setItemNome('');
     setItemQtd(1);
     setItemPreco(0);
@@ -117,6 +133,7 @@ export function useComprasUtils() {
   const abrirModalEditar = useCallback((compra: Compra) => {
     setFormData({
       local: compra.local || '',
+      dataCompra: (compra.dataCompra || '').slice(0, 10),
       statusPagamento: compra.statusPagamento || 'pendente',
       accountId: compra.accountId || '',
       itens: (compra.itens || []).map(i => ({ productId: i.productId || undefined, nome: i.nome, quantidade: i.quantidade, unidade: i.unidade, precoUnitario: i.precoUnitario })),
@@ -131,6 +148,7 @@ export function useComprasUtils() {
     setFormData(FORM_INICIAL);
     setShowProductSelector(false);
     setShowLocalSelector(false);
+    setProdutoBusca('');
     setItemNome('');
     setItemQtd(1);
     setItemPreco(0);
@@ -287,6 +305,9 @@ export function useComprasUtils() {
       itemNome,
       itemQtd,
       itemPreco,
+      produtoBusca,
+      produtosFiltrados,
+      resumoFiltrado,
       showProductSelector,
       showLocalSelector,
       produtos,
@@ -315,6 +336,7 @@ export function useComprasUtils() {
       setItemNome,
       setItemQtd,
       setItemPreco,
+      setProdutoBusca,
       setShowProductSelector,
       setShowLocalSelector,
     },

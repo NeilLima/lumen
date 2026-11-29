@@ -16,6 +16,11 @@ import {
   StyledFormSelect,
   StyledModalActions,
   StyledButton,
+  StyledProductSearchBox,
+  StyledProductResults,
+  StyledProductOption,
+  StyledProductOptionPrice,
+  StyledProductEmpty,
 } from '../styles/ComprasModalStyles';
 
 export default function ComprasModalComp({
@@ -28,6 +33,9 @@ export default function ComprasModalComp({
   produtos,
   locais,
   contas,
+  produtoBusca,
+  produtosFiltrados,
+  onSetProdutoBusca,
   onFecharModal,
   onAtualizarForm,
   onSalvarCompra,
@@ -75,6 +83,16 @@ export default function ComprasModalComp({
           </StyledFormGroup>
 
           <StyledFormGroup>
+            <StyledLabel>Data da Compra</StyledLabel>
+            <StyledInput
+              type="date"
+              value={formData.dataCompra || ''}
+              onChange={e => onAtualizarForm('dataCompra', e.target.value)}
+              data-testid="compra-data-input"
+            />
+          </StyledFormGroup>
+
+          <StyledFormGroup>
             <StyledLabel>Status</StyledLabel>
             <StyledFormSelect
               value={formData.statusPagamento || 'pendente'}
@@ -102,6 +120,38 @@ export default function ComprasModalComp({
           </StyledFormGroup>
 
           <StyledFormGroup>
+            <StyledLabel>Buscar Produto no Catálogo</StyledLabel>
+            <StyledProductSearchBox>
+              <StyledInput
+                type="text"
+                placeholder="Digite o nome do produto para buscar..."
+                value={produtoBusca}
+                onChange={e => onSetProdutoBusca(e.target.value)}
+                data-testid="compra-busca-produto"
+              />
+              {produtoBusca.trim() !== '' && (
+                <StyledProductResults>
+                  {produtosFiltrados.length === 0 ? (
+                    <StyledProductEmpty>Nenhum produto encontrado</StyledProductEmpty>
+                  ) : (
+                    produtosFiltrados.map((p: any) => (
+                      <StyledProductOption
+                        key={p.id}
+                        type="button"
+                        onClick={() => onSelectProduct(p)}
+                        data-testid={`compra-produto-${p.id}`}
+                      >
+                        <span>{p.nome}</span>
+                        <StyledProductOptionPrice>R$ {Number(p.preco || 0).toFixed(2)}</StyledProductOptionPrice>
+                      </StyledProductOption>
+                    ))
+                  )}
+                </StyledProductResults>
+              )}
+            </StyledProductSearchBox>
+          </StyledFormGroup>
+
+          <StyledFormGroup>
             <StyledLabel>Adicionar Item</StyledLabel>
             <StyledFormRow>
               <StyledInput
@@ -110,18 +160,6 @@ export default function ComprasModalComp({
                 value={itemNome}
                 onChange={e => onSetItemNome(e.target.value)}
               />
-              <StyledFormSelect
-                onChange={e => {
-                  const prod = produtos.find((p: any) => p.id === e.target.value);
-                  if (prod) onSelectProduct(prod);
-                  e.target.value = '';
-                }}
-              >
-                <option value="">Selecionar produto...</option>
-                {produtos.map((p: any) => (
-                  <option key={p.id} value={p.id}>{p.nome} - R$ {Number(p.preco || 0).toFixed(2)}</option>
-                ))}
-              </StyledFormSelect>
             </StyledFormRow>
             <StyledFormRow>
               <StyledFormGroup>

@@ -61,7 +61,7 @@ export function useDeleteCompra() {
   });
 }
 
-function calcularResumo(compras: Compra[]): CompraResumo {
+export function calcularResumo(compras: Compra[]): CompraResumo {
   const total = compras.reduce((acc, c) => acc + (c.totalAmount || 0), 0);
   const pago = compras.filter(c => c.statusPagamento === 'pago').reduce((acc, c) => acc + (c.totalAmount || 0), 0);
   const pendente = compras.filter(c => c.statusPagamento === 'pendente').reduce((acc, c) => acc + (c.totalAmount || 0), 0);

@@ -52,7 +52,7 @@ export default function ComprasMainComp() {
           />
 
           <ComprasResumoComp
-            resumo={state.data.resumo}
+            resumo={state.resumoFiltrado}
             formatarValor={helpers.formatarValor}
           />
 
@@ -92,11 +92,13 @@ export default function ComprasMainComp() {
             onSetItemPreco={actions.setItemPreco}
             onSetShowProductSelector={actions.setShowProductSelector}
             onSetShowLocalSelector={actions.setShowLocalSelector}
+            produtoBusca={state.produtoBusca}
+            produtosFiltrados={state.produtosFiltrados}
+            onSetProdutoBusca={actions.setProdutoBusca}
             onSelectProduct={(p: any) => { 
   actions.setItemNome(p.nome || ''); 
   actions.setItemPreco(Number(p.preco || 0)); 
-  // Não mais esconder o seletor - deixo aberto para o usuário confirmar o produto
-  // actions.setShowProductSelector(false); 
+  actions.setProdutoBusca('');
 }}
             onSelectLocal={(local: string) => { actions.atualizarForm('local', local); actions.setShowLocalSelector(false); }}
             produtos={state.produtos}
