@@ -153,6 +153,25 @@ export default function ComprasModalComp({
 
           <StyledFormGroup>
             <StyledLabel>Adicionar Item</StyledLabel>
+            <StyledFormGroup>
+              <StyledLabel>Puxar do catálogo (opcional)</StyledLabel>
+              <StyledFormSelect
+                value=""
+                onChange={e => {
+                  const p = produtos.find((x: any) => String(x.id) === e.target.value);
+                  if (p) onSelectProduct(p);
+                  e.target.value = '';
+                }}
+                data-testid="compra-select-produto"
+              >
+                <option value="">Selecionar produto cadastrado...</option>
+                {produtos.map((p: any) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome} — R$ {Number(p.preco || 0).toFixed(2)}
+                  </option>
+                ))}
+              </StyledFormSelect>
+            </StyledFormGroup>
             <StyledFormRow>
               <StyledInput
                 type="text"
