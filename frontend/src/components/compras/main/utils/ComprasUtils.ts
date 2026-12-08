@@ -101,6 +101,10 @@ export function useComprasUtils() {
         } else if (dataCompra !== filtros.data) {
           return false;
         }
+      } else if (compra.statusPagamento === 'pago') {
+        // Sem filtro de data: compras já pagas/quitadas não aparecem na lista.
+        // Para vê-las, o usuário seleciona a data ou o mês inteiro.
+        return false;
       }
       return true;
     });
