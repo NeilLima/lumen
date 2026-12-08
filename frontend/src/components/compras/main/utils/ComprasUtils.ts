@@ -4,7 +4,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { list } from '@/services/crudService';
 import { comprasService, calcularResumo } from '../services/ComprasServices';
 import { useTheme } from '@/context/theme/ThemeContext';
-import type { Compra, CompraFilters, CreateCompraPayload, ContaOpcao, GrupoCompra } from '../types/ComprasTypes';
+import type { Compra, CompraFilters, CreateCompraPayload, ContaOpcao, GrupoCompra, CompraItemCard } from '../types/ComprasTypes';
 
 // ============================================
 // 1 VARI�VEIS
@@ -124,6 +124,18 @@ export function useComprasUtils() {
         totalItens: compras.reduce((a, c) => a + (c.itens?.length || 0), 0),
       }))
       .sort((a, b) => b.chave.localeCompare(a.chave));
+  }, [comprasFiltradas]);
+
+  /** 🧾 Modo individual: achata as compras em um card por PRODUTO/ITEM */
+  const itensFiltrados = useMemo<CompraItemCard[]>(() => {
+    return comprasFiltradas.flatMap((compra: Compra) =>
+      (compra.itens || []).map((item, index) => ({
+        key: `${compra.id}-${item.id || index}`,
+        compra,
+        item,
+        index,
+      }))
+    );
   }, [comprasFiltradas]);
 
   /** 💰 Resumo recalculado sobre os itens FILTRADOS — com filtro de data
@@ -286,6 +298,27 @@ export function useComprasUtils() {
     service.excluir(id);
   }, [service]);
 
+  /** 🗑️ Exclui UM item da compra; se ficar sem itens, exclui a compra inteira */
+  const excluirItem = useCallback((compra: Compra, index: number) => {
+    const restantes = (compra.itens || []).filter((_, i) => i !== index);
+    if (restantes.length === 0) {
+      service.excluir(compra.id);
+      return;
+    }
+    service.atualizar({
+      id: compra.id,
+      payload: {
+        itens: restantes.map(i => ({
+          productId: i.productId || undefined,
+          nome: i.nome,
+          quantidade: i.quantidade,
+          unidade: i.unidade,
+          precoUnitario: i.precoUnitario,
+        })),
+      },
+    });
+  }, [service]);
+
   const abrirDetalhe = useCallback((compra: Compra) => {
     setDetalheCompra(compra);
     setDetalheGrupo(null);
@@ -384,6 +417,7 @@ export function useComprasUtils() {
       editandoId,
       formData,
       comprasFiltradas,
+      itensFiltrados,
       gruposFiltrados,
       visualizacao,
       isSaving: service.isSaving,
@@ -415,6 +449,7 @@ export function useComprasUtils() {
       filtrarHoje,
       salvarCompra,
       excluirCompra,
+      excluirItem,
       atualizarForm,
       addItem,
       removeItem,

@@ -37,6 +37,18 @@ export class ComprasRepository {
     return this.prisma.compra.updateMany({ where: { id, userId }, data });
   }
 
+  async replaceItens(userId: string, id: string, itens: any[], total: number) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.compraItem.deleteMany({ where: { compraId: id, compra: { userId } } });
+      if (itens.length > 0) {
+        await tx.compraItem.createMany({
+          data: itens.map(i => ({ ...i, compraId: id })),
+        });
+      }
+      await tx.compra.updateMany({ where: { id, userId }, data: { totalAmount: total } });
+    });
+  }
+
   async remove(userId: string, id: string) {
     return this.prisma.compra.deleteMany({ where: { id, userId } });
   }

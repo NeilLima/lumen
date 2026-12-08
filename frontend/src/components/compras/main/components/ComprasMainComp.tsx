@@ -58,6 +58,7 @@ export default function ComprasMainComp() {
 
           <ComprasListComp
             comprasFiltradas={state.comprasFiltradas}
+            itensFiltrados={state.itensFiltrados}
             gruposFiltrados={state.gruposFiltrados}
             visualizacao={state.visualizacao}
             filtros={state.filtros}
@@ -76,6 +77,7 @@ export default function ComprasMainComp() {
             onConfirmarExclusao={actions.confirmarExclusao}
             onConfirmarExclusaoGrupo={actions.confirmarExclusaoGrupo}
             onSepararGrupo={actions.separarGrupo}
+            onExcluirItem={actions.excluirItem}
           />
 
           <ComprasModalComp

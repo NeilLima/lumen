@@ -1,7 +1,8 @@
-import type { Compra, CompraFilters, ComprasData, GrupoCompra } from '../../main/types/ComprasTypes';
+import type { Compra, CompraFilters, ComprasData, GrupoCompra, CompraItemCard } from '../../main/types/ComprasTypes';
 
 export interface ComprasListProps {
   comprasFiltradas: Compra[];
+  itensFiltrados: CompraItemCard[];
   gruposFiltrados: GrupoCompra[];
   visualizacao: 'agrupado' | 'individual';
   filtros: CompraFilters;
@@ -20,4 +21,5 @@ export interface ComprasListProps {
   onConfirmarExclusao: (compra: Compra) => void;
   onConfirmarExclusaoGrupo: (grupo: GrupoCompra) => void;
   onSepararGrupo: () => void;
+  onExcluirItem: (compra: Compra, index: number) => void;
 }

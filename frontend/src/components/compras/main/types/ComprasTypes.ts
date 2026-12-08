@@ -56,6 +56,13 @@ export interface GrupoCompra {
   totalItens: number;
 }
 
+export interface CompraItemCard {
+  key: string;
+  compra: Compra;
+  item: CompraItem;
+  index: number;
+}
+
 export interface CompraResumo {
   total: number;
   pago: number;

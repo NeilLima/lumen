@@ -90,4 +90,10 @@ export class UpdateCompraDto {
   @IsString()
   @IsOptional()
   accountId?: string;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CompraItemDto)
+  @IsOptional()
+  itens?: CompraItemDto[];
 }

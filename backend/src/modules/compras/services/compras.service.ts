@@ -132,6 +132,24 @@ export class ComprasService {
       });
     }
 
+    // Se a requisição trouxer itens, substitui todos e recalcula o total
+    if (dto.itens !== undefined) {
+      const novosItens = dto.itens.map((i) => {
+        const q = i.quantidade;
+        const p = i.precoUnitario;
+        return {
+          productId: i.productId ?? null,
+          nome: i.nome,
+          quantidade: q,
+          unidade: i.unidade ?? 'un',
+          precoUnitario: p,
+          subtotal: q * p,
+        };
+      });
+      const totalItens = novosItens.reduce((acc, i) => acc + i.subtotal, 0);
+      await this.comprasRepository.replaceItens(userId, id, novosItens, totalItens);
+    }
+
     await this.comprasRepository.update(userId, id, {
       ...(dto.local !== undefined ? { local: dto.local } : {}),
       ...(dto.dataCompra !== undefined ? { dataCompra: dto.dataCompra ? new Date(dto.dataCompra) : undefined } : {}),
