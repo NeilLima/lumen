@@ -58,6 +58,8 @@ export default function ComprasMainComp() {
 
           <ComprasListComp
             comprasFiltradas={state.comprasFiltradas}
+            gruposFiltrados={state.gruposFiltrados}
+            visualizacao={state.visualizacao}
             filtros={state.filtros}
             data={state.data}
             formatarValor={helpers.formatarValor}
@@ -67,9 +69,13 @@ export default function ComprasMainComp() {
             onAtualizarFiltro={actions.atualizarFiltro}
             onLimparFiltros={actions.limparFiltros}
             onFiltrarHoje={actions.filtrarHoje}
+            onAlternarVisualizacao={actions.alternarVisualizacao}
             onAbrirDetalhe={actions.abrirDetalhe}
+            onAbrirDetalheGrupo={actions.abrirDetalheGrupo}
             onAbrirModalEditar={actions.abrirModalEditar}
             onConfirmarExclusao={actions.confirmarExclusao}
+            onConfirmarExclusaoGrupo={actions.confirmarExclusaoGrupo}
+            onSepararGrupo={actions.separarGrupo}
           />
 
           <ComprasModalComp
@@ -105,10 +111,14 @@ export default function ComprasMainComp() {
             locais={state.locais}
             contas={state.contas}
             total={state.formData.itens.reduce((a: number, i: any) => a + i.quantidade * i.precoUnitario, 0)}
+            comprasParaAgrupar={state.comprasParaAgrupar}
+            agruparEmId={state.agruparEmId}
+            onSelecionarGrupo={actions.selecionarGrupo}
           />
 
           <ComprasDetalheComp
             detalheCompra={state.detalheCompra}
+            detalheGrupo={state.detalheGrupo}
             formatarValor={helpers.formatarValor}
             formatarData={helpers.formatarData}
             getStatusCor={helpers.getStatusCor}
@@ -119,9 +129,13 @@ export default function ComprasMainComp() {
 
           <ComprasConfirmComp
             exclusaoPendente={state.exclusaoPendente}
+            exclusaoGrupo={state.exclusaoGrupoPendente}
             formatarValor={helpers.formatarValor}
+            formatarData={helpers.formatarData}
             onCancelarExclusao={actions.cancelarExclusao}
             onConfirmarEExcluir={actions.confirmarEExcluir}
+            onCancelarExclusaoGrupo={actions.cancelarExclusaoGrupo}
+            onConfirmarEExcluirGrupo={actions.confirmarEExcluirGrupo}
           />
 
           <ComprasInfoComp

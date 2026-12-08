@@ -343,3 +343,86 @@ export const StyledEmptyText = styled.p`
   color: #a0a0b0;
   margin: 0;
 `;
+// ============================================
+// FILTROS EXTRAS / GRUPOS
+// ============================================
+export const StyledDateInput = styled.input`
+  padding: 10px 16px;
+  background: rgba(37, 37, 66, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 150ms ease;
+  color-scheme: dark;
+  min-width: 150px;
+
+  &:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+  }
+`;
+
+export const StyledMesToggle = styled.button<{ $active?: boolean }>`
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid ${props => (props.$active ? '#8b5cf6' : 'rgba(255, 255, 255, 0.1)')};
+  background: ${props => (props.$active ? 'rgba(139, 92, 246, 0.2)' : 'rgba(37, 37, 66, 0.6)')};
+  color: ${props => (props.$active ? '#8b5cf6' : '#a0a0b0')};
+  transition: all 150ms ease;
+  white-space: nowrap;
+`;
+
+export const StyledGrupoCard = styled(StyledDividaItem)`
+  border: 1px solid rgba(59, 130, 246, 0.25);
+`;
+
+export const StyledGrupoHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+`;
+
+export const StyledGrupoTitle = styled.span`
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+`;
+
+export const StyledGrupoSub = styled.span`
+  font-size: 12px;
+  color: #a0a0b0;
+`;
+
+export const StyledGrupoRows = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+`;
+
+export const StyledGrupoRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  font-size: 12px;
+`;
+
+export const StyledGrupoRowNome = styled.span`
+  flex: 1;
+  min-width: 0;
+  color: #c0c0d0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;

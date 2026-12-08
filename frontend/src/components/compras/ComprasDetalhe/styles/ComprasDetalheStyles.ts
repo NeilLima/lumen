@@ -246,3 +246,68 @@ export const StyledButton = styled.button<{ $variant?: 'primary' | 'secondary' |
     }
   }}
 `;
+// ============================================
+// LISTA DE ITENS (DETALHE / GRUPO)
+// ============================================
+export const StyledItensLista = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+  max-height: 320px;
+  overflow-y: auto;
+`;
+
+export const StyledItemRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(37, 37, 66, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  font-size: 13px;
+`;
+
+export const StyledItemNome = styled.span`
+  color: #ffffff;
+  font-weight: 500;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
+export const StyledItemMeta = styled.span`
+  color: #a0a0b0;
+  font-size: 12px;
+  white-space: nowrap;
+`;
+
+export const StyledItemValor = styled.span`
+  color: #ef4444;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+`;
+
+export const StyledGrupoSecao = styled.div`
+  margin-bottom: 16px;
+  padding: 14px;
+  background: rgba(37, 37, 66, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+`;
+
+export const StyledGrupoSecaoTitulo = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+`;

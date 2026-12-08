@@ -58,6 +58,8 @@ export default function DividasMainComp() {
 
           <DividasListComp
             dividasFiltradas={state.dividasFiltradas}
+            dividasGrupos={state.dividasGrupos}
+            agrupamento={state.agrupamento}
             filtros={state.filtros}
             formatarValor={helpers.formatarValor}
             formatarData={helpers.formatarData}
@@ -67,6 +69,9 @@ export default function DividasMainComp() {
             calcularProgresso={helpers.calcularProgresso}
             onAtualizarFiltro={actions.atualizarFiltro}
             onLimparFiltros={actions.limparFiltros}
+            onSetAgrupamento={actions.setAgrupamento}
+            onQuitarDivida={actions.quitarDivida}
+            onQuitarGrupo={actions.quitarGrupo}
             onAbrirDetalhe={actions.abrirDetalhe}
             onAbrirModalEditar={actions.abrirModalEditar}
             onConfirmarExclusao={actions.confirmarExclusao}

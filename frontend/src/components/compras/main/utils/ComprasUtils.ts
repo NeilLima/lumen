@@ -4,12 +4,12 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { list } from '@/services/crudService';
 import { comprasService, calcularResumo } from '../services/ComprasServices';
 import { useTheme } from '@/context/theme/ThemeContext';
-import type { Compra, CompraFilters, CreateCompraPayload, ContaOpcao } from '../types/ComprasTypes';
+import type { Compra, CompraFilters, CreateCompraPayload, ContaOpcao, GrupoCompra } from '../types/ComprasTypes';
 
 // ============================================
 // 1 VARI�VEIS
 // ============================================
-const FILTROS_INICIAIS: CompraFilters = { pesquisa: '', statusPagamento: '', dataInicio: '', dataFim: '' };
+const FILTROS_INICIAIS: CompraFilters = { pesquisa: '', statusPagamento: '', data: '', verMesInteiro: false };
 
 const FORM_INICIAL: CreateCompraPayload = { local: '', statusPagamento: 'pendente', accountId: '', itens: [] };
 
@@ -32,7 +32,11 @@ export function useComprasUtils() {
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [formData, setFormData] = useState<CreateCompraPayload>(FORM_INICIAL);
   const [exclusaoPendente, setExclusaoPendente] = useState<Compra | null>(null);
+  const [exclusaoGrupoPendente, setExclusaoGrupoPendente] = useState<GrupoCompra | null>(null);
   const [detalheCompra, setDetalheCompra] = useState<Compra | null>(null);
+  const [detalheGrupo, setDetalheGrupo] = useState<GrupoCompra | null>(null);
+  const [visualizacao, setVisualizacao] = useState<'agrupado' | 'individual'>('agrupado');
+  const [agruparEmId, setAgruparEmId] = useState<string>('');
   const [modalInfoAberto, setModalInfoAberto] = useState(false);
   const [itemNome, setItemNome] = useState('');
   const [itemQtd, setItemQtd] = useState(1);
@@ -91,15 +95,36 @@ export function useComprasUtils() {
         return false;
       }
       const dataCompra = (compra.dataCompra || '').slice(0, 10);
-      if (filtros.dataInicio && dataCompra < filtros.dataInicio) {
-        return false;
-      }
-      if (filtros.dataFim && dataCompra > filtros.dataFim) {
-        return false;
+      if (filtros.data) {
+        if (filtros.verMesInteiro) {
+          if (dataCompra.slice(0, 7) !== filtros.data.slice(0, 7)) return false;
+        } else if (dataCompra !== filtros.data) {
+          return false;
+        }
       }
       return true;
     });
   }, [service.data, filtros]);
+
+  /** 📅 Agrupa as compras filtradas por dia — um card por data,
+   *  com todas as compras/itens daquele dia dentro. */
+  const gruposFiltrados = useMemo<GrupoCompra[]>(() => {
+    const mapa = new Map<string, Compra[]>();
+    comprasFiltradas.forEach((c: Compra) => {
+      const chave = (c.dataCompra || '').slice(0, 10) || 'sem-data';
+      if (!mapa.has(chave)) mapa.set(chave, []);
+      mapa.get(chave)!.push(c);
+    });
+    return Array.from(mapa.entries())
+      .map(([chave, compras]) => ({
+        chave,
+        data: chave,
+        compras,
+        total: compras.reduce((a, c) => a + (c.totalAmount || 0), 0),
+        totalItens: compras.reduce((a, c) => a + (c.itens?.length || 0), 0),
+      }))
+      .sort((a, b) => b.chave.localeCompare(a.chave));
+  }, [comprasFiltradas]);
 
   /** 💰 Resumo recalculado sobre os itens FILTRADOS — com filtro de data
    *  ativo (ex.: "Hoje"), os cards de total mostram só o período;
@@ -128,6 +153,7 @@ export function useComprasUtils() {
     setItemNome('');
     setItemQtd(1);
     setItemPreco(0);
+    setAgruparEmId('');
   }, []);
 
   const abrirModalEditar = useCallback((compra: Compra) => {
@@ -152,9 +178,10 @@ export function useComprasUtils() {
     setItemNome('');
     setItemQtd(1);
     setItemPreco(0);
+    setAgruparEmId('');
   }, []);
 
-  const atualizarFiltro = useCallback((campo: keyof CompraFilters, valor: string) => {
+  const atualizarFiltro = useCallback((campo: keyof CompraFilters, valor: any) => {
     setFiltros(prev => ({ ...prev, [campo]: valor }));
   }, []);
 
@@ -165,7 +192,15 @@ export function useComprasUtils() {
   const filtrarHoje = useCallback(() => {
     const agora = new Date();
     const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
-    setFiltros(prev => ({ ...prev, dataInicio: hoje, dataFim: hoje }));
+    setFiltros(prev => ({ ...prev, data: hoje, verMesInteiro: false }));
+  }, []);
+
+  const alternarVisualizacao = useCallback(() => {
+    setVisualizacao(prev => (prev === 'agrupado' ? 'individual' : 'agrupado'));
+  }, []);
+
+  const separarGrupo = useCallback(() => {
+    setVisualizacao('individual');
   }, []);
 
   const atualizarForm = useCallback((campo: keyof CreateCompraPayload, valor: any) => {
@@ -253,11 +288,54 @@ export function useComprasUtils() {
 
   const abrirDetalhe = useCallback((compra: Compra) => {
     setDetalheCompra(compra);
+    setDetalheGrupo(null);
+  }, []);
+
+  const abrirDetalheGrupo = useCallback((grupo: GrupoCompra) => {
+    setDetalheGrupo(grupo);
+    setDetalheCompra(null);
   }, []);
 
   const fecharDetalhe = useCallback(() => {
     setDetalheCompra(null);
+    setDetalheGrupo(null);
   }, []);
+
+  const confirmarExclusaoGrupo = useCallback((grupo: GrupoCompra) => {
+    setExclusaoGrupoPendente(grupo);
+  }, []);
+
+  const cancelarExclusaoGrupo = useCallback(() => {
+    setExclusaoGrupoPendente(null);
+  }, []);
+
+  const confirmarEExcluirGrupo = useCallback(() => {
+    if (exclusaoGrupoPendente) {
+      exclusaoGrupoPendente.compras.forEach(c => service.excluir(c.id));
+      setExclusaoGrupoPendente(null);
+      setDetalheGrupo(null);
+    }
+  }, [exclusaoGrupoPendente, service]);
+
+  /** 💡 Compras candidatas a receber itens de uma nova compra
+   *  (mesma data do form ou todas, para o usuário escolher o grupo). */
+  const comprasParaAgrupar = useMemo(() => {
+    const dataForm = (formData.dataCompra || '').slice(0, 10);
+    return (service.data?.compras || []).filter((c: Compra) => {
+      const d = (c.dataCompra || '').slice(0, 10);
+      return !dataForm || d === dataForm;
+    });
+  }, [service.data, formData.dataCompra]);
+
+  const selecionarGrupo = useCallback((id: string) => {
+    setAgruparEmId(id);
+    if (!id) return;
+    const alvo = (service.data?.compras || []).find((c: Compra) => c.id === id);
+    if (alvo) {
+      const d = (alvo.dataCompra || '').slice(0, 10);
+      if (d) setFormData(prev => ({ ...prev, dataCompra: d }));
+    }
+  }, [service.data]);
 
   const abrirInfo = useCallback(() => {
     setModalInfoAberto(true);
@@ -276,9 +354,17 @@ export function useComprasUtils() {
 
   function formatarData(data: string): string {
     if (!data) return '';
-    const partes = data.split('-');
-    if (partes.length !== 3) return data;
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    const iso = data.includes('T') || data.includes(' ') ? data : `${data}T00:00:00`;
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return data;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    const temHora = data.includes('T') || /\d{2}:\d{2}/.test(data);
+    if (!temHora) return `${dd}/${mm}/${yyyy}`;
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
   }
 
   function getStatusLabel(status: string): string {
@@ -298,9 +384,15 @@ export function useComprasUtils() {
       editandoId,
       formData,
       comprasFiltradas,
+      gruposFiltrados,
+      visualizacao,
       isSaving: service.isSaving,
       exclusaoPendente,
+      exclusaoGrupoPendente,
       detalheCompra,
+      detalheGrupo,
+      agruparEmId,
+      comprasParaAgrupar,
       modalInfoAberto,
       itemNome,
       itemQtd,
@@ -329,8 +421,15 @@ export function useComprasUtils() {
       confirmarExclusao,
       cancelarExclusao,
       confirmarEExcluir,
+      confirmarExclusaoGrupo,
+      cancelarExclusaoGrupo,
+      confirmarEExcluirGrupo,
       abrirDetalhe,
+      abrirDetalheGrupo,
       fecharDetalhe,
+      alternarVisualizacao,
+      separarGrupo,
+      selecionarGrupo,
       abrirInfo,
       fecharInfo,
       setItemNome,

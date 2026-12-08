@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { ComprasListProps } from '../types/ComprasListTypes';
 import {
   StyledCard,
@@ -17,7 +18,6 @@ import {
   StyledDespesaMeta,
   StyledDespesaCategory,
   StyledDespesaAccount,
-  StyledDespesaDate,
   StyledDespesaValue,
   StyledDespesaItemTop,
   StyledDespesaItemBottom,
@@ -29,12 +29,23 @@ import {
   StyledEmptyIcon,
   StyledEmptyTitle,
   StyledEmptyText,
+  StyledGrupoItem,
+  StyledGrupoHeader,
+  StyledGrupoTitle,
+  StyledGrupoSub,
+  StyledGrupoItensPreview,
+  StyledGrupoItemRow,
+  StyledGrupoCompraRow,
+  StyledViewToggle,
+  StyledViewToggleBtn,
+  StyledMesToggle,
 } from '../styles/ComprasListStyles';
 
 export default function ComprasListComp({
   comprasFiltradas,
+  gruposFiltrados,
+  visualizacao,
   filtros,
-  data,
   formatarValor,
   formatarData,
   getStatusCor,
@@ -42,16 +53,33 @@ export default function ComprasListComp({
   onAtualizarFiltro,
   onLimparFiltros,
   onFiltrarHoje,
+  onAlternarVisualizacao,
   onAbrirDetalhe,
+  onAbrirDetalheGrupo,
   onAbrirModalEditar,
   onConfirmarExclusao,
+  onConfirmarExclusaoGrupo,
+  onSepararGrupo,
 }: ComprasListProps) {
-  const temFiltros = filtros.pesquisa || filtros.statusPagamento || filtros.dataInicio || filtros.dataFim;
+  const [expandido, setExpandido] = useState<string | null>(null);
+  const temFiltros = filtros.pesquisa || filtros.statusPagamento || filtros.data;
+  const agrupado = visualizacao === 'agrupado';
+  const lista = agrupado ? gruposFiltrados : [];
 
   return (
     <StyledCard>
       <StyledCardHeader>
-        <StyledCardTitle>Lista de Compras ({comprasFiltradas.length})</StyledCardTitle>
+        <StyledCardTitle>
+          Lista de Compras ({agrupado ? gruposFiltrados.length : comprasFiltradas.length})
+        </StyledCardTitle>
+        <StyledViewToggle>
+          <StyledViewToggleBtn $active={agrupado} onClick={agrupado ? undefined : onAlternarVisualizacao}>
+            {'\u{1F5C3}\u{FE0F}'} Agrupado
+          </StyledViewToggleBtn>
+          <StyledViewToggleBtn $active={!agrupado} onClick={agrupado ? onAlternarVisualizacao : undefined}>
+            {'\u{1F4CB}'} Individual
+          </StyledViewToggleBtn>
+        </StyledViewToggle>
         {temFiltros && (
           <StyledButton $variant="ghost" onClick={onLimparFiltros}>
             Limpar filtros
@@ -76,24 +104,119 @@ export default function ComprasListComp({
         </StyledSelect>
         <StyledDateInput
           type="date"
-          value={filtros.dataInicio}
-          onChange={e => onAtualizarFiltro('dataInicio', e.target.value)}
-          title="Data inicial"
-          data-testid="filtro-data-inicio"
+          value={filtros.data}
+          onChange={e => onAtualizarFiltro('data', e.target.value)}
+          title="Data da compra"
+          data-testid="filtro-data"
         />
-        <StyledDateInput
-          type="date"
-          value={filtros.dataFim}
-          onChange={e => onAtualizarFiltro('dataFim', e.target.value)}
-          title="Data final"
-          data-testid="filtro-data-fim"
-        />
+        <StyledMesToggle
+          $active={filtros.verMesInteiro}
+          onClick={() => onAtualizarFiltro('verMesInteiro', !filtros.verMesInteiro)}
+          title="Mostrar todas as compras do mês da data selecionada"
+          data-testid="filtro-mes-inteiro"
+        >
+          {'\u{1F4C5}'} Mês inteiro
+        </StyledMesToggle>
         <StyledButton $variant="ghost" onClick={onFiltrarHoje} data-testid="filtro-hoje">
           {'\u{1F4C5}'} Hoje
         </StyledButton>
       </StyledFilterBar>
 
-      {comprasFiltradas.length === 0 ? (
+      {agrupado ? (
+        lista.length === 0 ? (
+          <StyledEmptyState>
+            <StyledEmptyIcon>{'\u{1F4ED}'}</StyledEmptyIcon>
+            <StyledEmptyTitle>Nenhuma compra encontrada</StyledEmptyTitle>
+            <StyledEmptyText>
+              {temFiltros
+                ? 'Tente ajustar os filtros para encontrar compras.'
+                : 'Comece cadastrando sua primeira compra.'}
+            </StyledEmptyText>
+          </StyledEmptyState>
+        ) : (
+          <StyledDespesasList>
+            {lista.map(grupo => {
+              const locais = [...new Set(grupo.compras.map(c => c.local).filter(Boolean))];
+              const estaAberto = expandido === grupo.chave;
+              return (
+                <StyledGrupoItem key={grupo.chave}>
+                  <StyledGrupoHeader>
+                    <StyledDespesaIcon $color="#8b5cf6">{'\u{1F6D2}'}</StyledDespesaIcon>
+                    <StyledDespesaInfo>
+                      <StyledDespesaName>{formatarData(grupo.data)}</StyledDespesaName>
+                      <StyledDespesaMeta>
+                        <StyledDespesaCategory>
+                          {grupo.compras.length} compra{grupo.compras.length > 1 ? 's' : ''} {'\u2022'} {grupo.totalItens} item{grupo.totalItens !== 1 ? 'ns' : ''}
+                        </StyledDespesaCategory>
+                      </StyledDespesaMeta>
+                      <StyledDespesaMeta>
+                        <StyledDespesaAccount>{'\u2022'} {locais.join(', ') || 'Sem local'}</StyledDespesaAccount>
+                      </StyledDespesaMeta>
+                    </StyledDespesaInfo>
+                    <StyledDespesaValue>R$ {formatarValor(grupo.total)}</StyledDespesaValue>
+                  </StyledGrupoHeader>
+
+                  <StyledGrupoItensPreview>
+                    {grupo.compras.flatMap(c => (c.itens || []).map(i => ({ ...i, compraId: c.id }))).slice(0, 6).map((i: any, idx: number) => (
+                      <StyledGrupoItemRow key={idx}>
+                        <span>{i.nome} {'\u00D7'}{i.quantidade}</span>
+                        <span>R$ {formatarValor((i.precoUnitario || 0) * (i.quantidade || 0))}</span>
+                      </StyledGrupoItemRow>
+                    ))}
+                    {grupo.totalItens > 6 && (
+                      <StyledGrupoItemRow>
+                        <span style={{ color: '#8b5cf6' }}>+{grupo.totalItens - 6} itens...</span>
+                        <span />
+                      </StyledGrupoItemRow>
+                    )}
+                  </StyledGrupoItensPreview>
+
+                  {estaAberto && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {grupo.compras.map(c => (
+                        <StyledGrupoCompraRow key={c.id}>
+                          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {c.local || 'Sem local'} {'\u2022'} {(c.itens || []).map(i => i.nome).join(', ')}
+                          </span>
+                          <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>R$ {formatarValor(c.totalAmount)}</span>
+                          <StyledDespesaActions>
+                            <StyledIconButton title="Ver detalhes" onClick={() => onAbrirDetalhe(c)}>{'\u{1F441}\u{FE0F}'}</StyledIconButton>
+                            <StyledIconButton title="Editar" onClick={() => onAbrirModalEditar(c)}>{'\u270F\u{FE0F}'}</StyledIconButton>
+                            <StyledIconButton title="Excluir" $color="#ef4444" onClick={() => onConfirmarExclusao(c)}>{'\u{1F5D1}\u{FE0F}'}</StyledIconButton>
+                          </StyledDespesaActions>
+                        </StyledGrupoCompraRow>
+                      ))}
+                    </div>
+                  )}
+
+                  <StyledDespesaItemBottom>
+                    <StyledDespesaActions>
+                      <StyledIconButton
+                        title={estaAberto ? 'Recolher itens' : 'Ver itens separados'}
+                        onClick={() => setExpandido(estaAberto ? null : grupo.chave)}
+                      >
+                        {estaAberto ? '\u25B2' : '\u25BC'}
+                      </StyledIconButton>
+                      <StyledIconButton title="Ver detalhes do dia" onClick={() => onAbrirDetalheGrupo(grupo)}>
+                        {'\u{1F441}\u{FE0F}'}
+                      </StyledIconButton>
+                      <StyledIconButton title="Separar em cartões individuais" onClick={onSepararGrupo}>
+                        {'\u{1F5C3}\u{FE0F}'}
+                      </StyledIconButton>
+                      <StyledIconButton title="Excluir todas do dia" $color="#ef4444" onClick={() => onConfirmarExclusaoGrupo(grupo)}>
+                        {'\u{1F5D1}\u{FE0F}'}
+                      </StyledIconButton>
+                    </StyledDespesaActions>
+                    <StyledGrupoSub>
+                      {grupo.compras.length} compra{grupo.compras.length > 1 ? 's' : ''}
+                    </StyledGrupoSub>
+                  </StyledDespesaItemBottom>
+                </StyledGrupoItem>
+              );
+            })}
+          </StyledDespesasList>
+        )
+      ) : comprasFiltradas.length === 0 ? (
         <StyledEmptyState>
           <StyledEmptyIcon>{'\u{1F4ED}'}</StyledEmptyIcon>
           <StyledEmptyTitle>Nenhuma compra encontrada</StyledEmptyTitle>

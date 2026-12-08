@@ -396,3 +396,93 @@ export const StyledEmptyText = styled.p`
   color: #a0a0b0;
   margin: 0;
 `;
+
+// ============================================
+// GRUPOS (COMPRAS DO MESMO DIA)
+// ============================================
+export const StyledGrupoItem = styled(StyledDespesaItem)`
+  border-color: rgba(139, 92, 246, 0.2);
+`;
+
+export const StyledGrupoHeader = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+`;
+
+export const StyledGrupoTitle = styled.span`
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+`;
+
+export const StyledGrupoSub = styled.span`
+  font-size: 12px;
+  color: #a0a0b0;
+`;
+
+export const StyledGrupoItensPreview = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  max-height: 140px;
+  overflow-y: auto;
+`;
+
+export const StyledGrupoItemRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #c0c0d0;
+`;
+
+export const StyledGrupoCompraRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  font-size: 12px;
+`;
+
+export const StyledViewToggle = styled.div`
+  display: inline-flex;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+`;
+
+export const StyledViewToggleBtn = styled.button<{ $active?: boolean }>`
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  background: ${props => (props.$active ? 'rgba(139, 92, 246, 0.25)' : 'transparent')};
+  color: ${props => (props.$active ? '#8b5cf6' : '#a0a0b0')};
+  transition: all 150ms ease;
+
+  &:hover {
+    color: #8b5cf6;
+  }
+`;
+
+export const StyledMesToggle = styled.button<{ $active?: boolean }>`
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid ${props => (props.$active ? '#8b5cf6' : 'rgba(255, 255, 255, 0.1)')};
+  background: ${props => (props.$active ? 'rgba(139, 92, 246, 0.2)' : 'rgba(37, 37, 66, 0.6)')};
+  color: ${props => (props.$active ? '#8b5cf6' : '#a0a0b0')};
+  transition: all 150ms ease;
+  white-space: nowrap;
+`;

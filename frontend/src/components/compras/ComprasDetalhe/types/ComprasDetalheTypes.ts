@@ -1,7 +1,8 @@
-import type { Compra } from '../../main/types/ComprasTypes';
+import type { Compra, GrupoCompra } from '../../main/types/ComprasTypes';
 
 export interface ComprasDetalheProps {
   detalheCompra: Compra | null;
+  detalheGrupo?: GrupoCompra | null;
   formatarValor: (valor: number) => string;
   formatarData: (data: string) => string;
   getStatusCor: (status: string) => string;

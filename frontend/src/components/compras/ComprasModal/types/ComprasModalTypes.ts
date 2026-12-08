@@ -29,4 +29,7 @@ export interface ComprasModalProps {
   produtosFiltrados: any[];
   onSetProdutoBusca: (v: string) => void;
   total: number;
+  comprasParaAgrupar?: any[];
+  agruparEmId?: string;
+  onSelecionarGrupo?: (id: string) => void;
 }

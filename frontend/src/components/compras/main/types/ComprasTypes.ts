@@ -44,8 +44,16 @@ export interface CreateCompraPayload {
 export interface CompraFilters {
   pesquisa: string;
   statusPagamento: string;
-  dataInicio: string;
-  dataFim: string;
+  data: string;
+  verMesInteiro: boolean;
+}
+
+export interface GrupoCompra {
+  chave: string;
+  data: string;
+  compras: Compra[];
+  total: number;
+  totalItens: number;
 }
 
 export interface CompraResumo {

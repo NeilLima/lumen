@@ -5,7 +5,8 @@ export interface Divida {
   id: string; nome: string; tipo: 'pessoa' | 'empresa' | 'banco'; valor: number; parcelas: number; parcelasPagas: number;
   juros: number; dataVencimento: string; situacao: 'em_dia' | 'atrasada' | 'quitada'; categoria: string; categoriaCor: string; categoriaIcone: string; observacoes?: string;
 }
-export interface DividasFiltros { pesquisa: string; situacao: string; tipo: string; }
+export interface DividasFiltros { pesquisa: string; situacao: string; tipo: string; data: string; verMesInteiro: boolean; }
+export interface DividaGrupo { chave: string; rotulo: string; dividas: Divida[]; totalValor: number; totalAtrasado: number; }
 export interface DividasResumo { totalDividas: number; totalValor: number; totalAtrasado: number; totalQuitado: number; totalEmDia: number; }
 export interface DividasData { dividas: Divida[]; resumo: DividasResumo; }
 export interface DividasFormData { nome: string; tipo: string; valor: string; parcelas: string; parcelasPagas: string; juros: string; dataVencimento: string; situacao: string; categoria: string; observacoes: string; }

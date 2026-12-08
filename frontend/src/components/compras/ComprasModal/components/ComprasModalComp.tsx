@@ -47,6 +47,9 @@ export default function ComprasModalComp({
   onSelectProduct,
   onSelectLocal,
   total,
+  comprasParaAgrupar,
+  agruparEmId,
+  onSelecionarGrupo,
 }: ComprasModalProps) {
   return (
     <StyledModalOverlay $visible={modalAberto} onClick={onFecharModal}>
@@ -91,6 +94,27 @@ export default function ComprasModalComp({
               data-testid="compra-data-input"
             />
           </StyledFormGroup>
+
+          {!editandoId && comprasParaAgrupar && comprasParaAgrupar.length > 0 && onSelecionarGrupo && (
+            <StyledFormGroup>
+              <StyledLabel>Adicionar a um grupo do dia</StyledLabel>
+              <StyledFormSelect
+                value={agruparEmId || ''}
+                onChange={e => onSelecionarGrupo(e.target.value)}
+                data-testid="compra-selecionar-grupo"
+              >
+                <option value="">Nova compra separada</option>
+                {comprasParaAgrupar.map((c: any) => (
+                  <option key={c.id} value={c.id}>
+                    {(c.local || 'Sem local')} {'\u2022'} {c.dataCompra ? String(c.dataCompra).slice(0, 10).split('-').reverse().join('/') : ''} {'\u2022'} R$ {Number(c.totalAmount || 0).toFixed(2)}
+                  </option>
+                ))}
+              </StyledFormSelect>
+              <small style={{ color: '#6b6b7b', fontSize: 11 }}>
+                Ao escolher um grupo, os itens entram no mesmo cartão do dia.
+              </small>
+            </StyledFormGroup>
+          )}
 
           <StyledFormGroup>
             <StyledLabel>Status</StyledLabel>
